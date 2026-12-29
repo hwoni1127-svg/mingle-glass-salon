@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mingle Glass · 직장인 3:3 로테이션 살롱</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: #1a2421;
+      background:
+        radial-gradient(60% 50% at 12% 8%, rgba(190, 236, 218, 0.78) 0%, transparent 70%),
+        radial-gradient(58% 48% at 88% 12%, rgba(203, 232, 252, 0.8) 0%, transparent 70%),
+        radial-gradient(52% 48% at 82% 86%, rgba(248, 222, 228, 0.68) 0%, transparent 72%),
+        radial-gradient(55% 48% at 18% 88%, rgba(229, 222, 250, 0.62) 0%, transparent 70%),
+        linear-gradient(165deg, #f3faf7 0%, #eef5f8 50%, #f8f4f6 100%);
+    }
+    .meadow-bg {
+      background:
+        radial-gradient(70% 55% at 22% 18%, rgba(212, 228, 222, 0.92) 0%, transparent 65%),
+        radial-gradient(65% 50% at 80% 16%, rgba(192, 212, 206, 0.88) 0%, transparent 65%),
+        radial-gradient(95% 65% at 50% 95%, rgba(110, 134, 78, 0.68) 0%, rgba(145, 166, 108, 0.35) 55%, transparent 85%),
+        linear-gradient(180deg, #dce8e4 0%, #c6d6c8 48%, #90a46e 100%);
+    }
+    .serif { font-family: Georgia, 'Times New Roman', serif; letter-spacing: -0.02em; }
+    .glass {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 14px 36px rgba(34, 62, 54, 0.08), inset 0 1.5px 1px rgba(255, 255, 255, 0.94);
+    }
+    .glass-mint {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(226, 244, 241, 0.76) 100%);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 14px 36px rgba(34, 62, 54, 0.08), inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+    }
+    .glass-sage {
+      background: rgba(232, 243, 236, 0.58);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 14px 36px rgba(34, 62, 54, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    }
+    .glass-login {
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      border: 1.5px solid rgba(255, 255, 255, 0.68);
+      box-shadow: 0 24px 56px rgba(24, 42, 30, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+    .ice-banner {
+      background: linear-gradient(145deg, #2e7d60 0%, #256c57 55%, #347a74 100%);
+      box-shadow: 0 16px 36px rgba(34, 96, 76, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.42);
+    }
+    .card-dimmed {
+      opacity: 0.45;
+      filter: grayscale(0.88);
+      border-style: dashed !important;
+      border-color: rgba(120, 138, 132, 0.48) !important;
+      background: rgba(238, 243, 241, 0.68) !important;
+      cursor: not-allowed !important;
+    }
+    .topic-used {
+      opacity: 0.42;
+      border-style: dashed !important;
+      background: rgba(235, 241, 239, 0.65) !important;
+    }
+    .phone-frame {
+      border-radius: 36px;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      background:
+        radial-gradient(65% 45% at 15% 5%, rgba(190, 236, 218, 0.65) 0%, transparent 70%),
+        radial-gradient(60% 45% at 88% 12%, rgba(203, 232, 252, 0.72) 0%, transparent 70%),
+        radial-gradient(55% 45% at 80% 90%, rgba(248, 222, 228, 0.6) 0%, transparent 72%),
+        #f4faf8;
+      box-shadow: 0 24px 60px rgba(26, 48, 40, 0.14), inset 0 1px 2px rgba(255, 255, 255, 0.95);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="app"></div>
+
+  <script>
+    // =========================================================================
+    // Seed Data & Core Business Logic (Matches db_and_screen_spec.md 100%)
+    // =========================================================================
+    const DEFAULT_TAGS = {
+      M: ['잘생김', '분위기 매력적', '대화 잘 통함', '취미 비슷', '차분함', '유머 감각'],
+      F: ['예쁨', '분위기 매력적', '대화 잘 통함', '취미 비슷', '차분함', '웃는 인상'],
+    };
+
+    const INTEREST_META = {
+      TOP: { label: '가장 관심', emoji: '💖', cls: 'bg-rose-100 text-rose-800' },
+      GOOD: { label: '관심', emoji: '💚', cls: 'bg-emerald-100 text-emerald-800' },
+      NORMAL: { label: '보통', emoji: '🫧', cls: 'bg-sky-100 text-sky-800' },
+      PASS: { label: '패스', emoji: '➖', cls: 'bg-slate-200 text-slate-600' },
+    };
+
+    const CAT_LABELS = { RANDOM: '랜덤', LIGHT: '가볍게', LIFE: '라이프', LOVE: '연애관' };
+    const CONTACT_LABELS = { PHONE: '전화번호', KAKAO: '카카오톡 ID', INSTA: '인스타그램 ID' };
+    const STATUS_LABELS = {
+      READY: '시작 대기',
+      ROUND_ACTIVE: '라운드 진행 중',
+      ROUND_WAIT: '자리 이동 · 대기',
+      VOTING: '최종 선택 진행',
+      RESULT: '결과 공개 완료',
+      EXPIRED: '24시간 만료됨',
+    };
+
+    function createInitialState() {
+      const participants = [
+        // 남 12명 (이동 A~D조)
+        { id: 'm-1', gender: 'M', number: 1, name: '민수', age: 32, job_category: 'IT 대기업', mbti: 'ENFJ', hobby: '러닝 · 스페셜티 커피', bio: '주말 아침 한강 러닝 후 브런치 먹는 걸 좋아해요', phone_last4: '1001', contact_type: 'KAKAO', contact_value: 'minsu_run32', group_no: 1, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'm-2', gender: 'M', number: 2, name: '도현', age: 34, job_category: '금융권', mbti: 'INTJ', hobby: '와인 · 테니스', bio: '차분하지만 친해지면 유머 코드가 잘 맞는 편입니다', phone_last4: '1002', contact_type: 'PHONE', contact_value: '010-4821-1002', group_no: 1, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'm-3', gender: 'M', number: 3, name: '서준', age: 30, job_category: '외국계 컨설팅', mbti: 'ENTP', hobby: '전시회 · 해외여행', bio: '새로운 동네 맛집 탐색하고 대화 나누는 걸 즐겨요', phone_last4: '1003', contact_type: 'INSTA', contact_value: '@seojun.archive', group_no: 1, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'm-4', gender: 'M', number: 4, name: '지훈', age: 33, job_category: '대기업 제조', mbti: 'ISFJ', hobby: '요리 · 캠핑', bio: '주말에 직접 파스타 만들어 먹는 소소한 취미가 있어요', phone_last4: '1004', contact_type: 'PHONE', contact_value: '010-7392-1004', group_no: 2, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'm-5', gender: 'M', number: 5, name: '현우', age: 31, job_category: '전문직(회계사)', mbti: 'ISTJ', hobby: '골프 · 재즈바', bio: '성실하고 편안한 분위기에서 깊은 대화 나누고 싶어요', phone_last4: '1005', contact_type: 'KAKAO', contact_value: 'hyunwoo_cpa', group_no: 2, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'm-6', gender: 'M', number: 6, name: '태윤', age: 29, job_category: 'IT 스타트업', mbti: 'ENFP', hobby: '클라이밍 · 필름카메라', bio: '밝은 에너지로 함께 즐거운 추억 만들 분 찾아요', phone_last4: '1006', contact_type: 'INSTA', contact_value: '@taeyoon.film', group_no: 2, attendance_status: 'ACTIVE', checked_in: false },
+        { id: 'm-7', gender: 'M', number: 7, name: '준영', age: 35, job_category: '공기업', mbti: 'INFJ', hobby: '독서 · 등산', bio: '다정하고 배려 깊은 연애를 지향합니다', phone_last4: '1007', contact_type: 'PHONE', contact_value: '010-5190-1007', group_no: 3, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'm-8', gender: 'M', number: 8, name: '우진', age: 32, job_category: 'IT 대기업', mbti: 'ESTJ', hobby: '웨이트 · 드라이브', bio: '계획적인 여행과 깔끔한 데이트를 좋아합니다', phone_last4: '1008', contact_type: 'KAKAO', contact_value: 'woojin_drive', group_no: 3, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'm-9', gender: 'M', number: 9, name: '시우', age: 30, job_category: '외국계 IT', mbti: 'ISFP', hobby: 'LP 수집 · 카페 투어', bio: '잔잔한 음악과 좋은 커피가 있는 공간을 좋아해요', phone_last4: '1009', contact_type: 'INSTA', contact_value: '@siwoo.vinyl', group_no: 3, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'm-10', gender: 'M', number: 10, name: '건우', age: 36, job_category: '전문직(변호사)', mbti: 'ENTJ', hobby: '위스키 · 미술관', bio: '서로의 일과 성장을 응원해 주는 관계를 꿈꿔요', phone_last4: '1010', contact_type: 'PHONE', contact_value: '010-8842-1010', group_no: 4, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'm-11', gender: 'M', number: 11, name: '재민', age: 31, job_category: '금융권', mbti: 'ESFJ', hobby: '수영 · 맛집 투어', bio: '잘 웃고 리액션이 좋다는 말을 자주 들어요', phone_last4: '1011', contact_type: 'KAKAO', contact_value: 'jaemin_swim', group_no: 4, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'm-12', gender: 'M', number: 12, name: '승현', age: 33, job_category: '대기업 전략', mbti: 'INTP', hobby: '보드게임 · 영화', bio: '대화가 잘 통하는 유쾌한 분과 인연이 닿길 바라요', phone_last4: '1012', contact_type: 'PHONE', contact_value: '010-6204-1012', group_no: 4, attendance_status: 'ACTIVE', checked_in: true },
+
+        // 여 12명 (고정 테이블 1~4)
+        { id: 'f-1', gender: 'F', number: 1, name: '지수', age: 31, job_category: 'IT 대기업', mbti: 'ENFP', hobby: '러닝 · 내추럴 와인', bio: '주말마다 한강 뛰고 맛있는 브런치 먹으러 다녀요', phone_last4: '2001', contact_type: 'KAKAO', contact_value: 'jisoo_wine', group_no: 1, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'f-2', gender: 'F', number: 2, name: '서연', age: 29, job_category: '금융권', mbti: 'ISTJ', hobby: '전시회 · 에세이 독서', bio: '차분하고 진솔한 대화를 나누는 시간을 좋아해요', phone_last4: '2002', contact_type: 'PHONE', contact_value: '010-3142-2002', group_no: 1, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'f-3', gender: 'F', number: 3, name: '하은', age: 32, job_category: '외국계 소비재', mbti: 'ESFJ', hobby: '필라테스 · 베이킹', bio: '긍정적인 에너지로 함께 웃을 수 있는 분이 좋아요', phone_last4: '2003', contact_type: 'INSTA', contact_value: '@haeun.bakes', group_no: 1, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'f-4', gender: 'F', number: 4, name: '유진', age: 30, job_category: '대기업 마케팅', mbti: 'ENTP', hobby: '테니스 · 팝업 투어', bio: '재미있는 아이디어와 센스 있는 대화를 좋아해요', phone_last4: '2004', contact_type: 'INSTA', contact_value: '@yujin.daily', group_no: 2, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'f-5', gender: 'F', number: 5, name: '민지', age: 33, job_category: '공기업', mbti: 'ISFJ', hobby: '산책 · 홈카페', bio: '소소한 일상을 따뜻하게 공유할 수 있는 인연을 찾아요', phone_last4: '2005', contact_type: 'PHONE', contact_value: '010-9023-2005', group_no: 2, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'f-6', gender: 'F', number: 6, name: '수빈', age: 28, job_category: 'IT 스타트업', mbti: 'INFJ', hobby: '사진 · 독립서점', bio: '깊이 있는 취향 이야기를 나누면 금방 친해져요', phone_last4: '2006', contact_type: 'KAKAO', contact_value: 'subin_books', group_no: 2, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'f-7', gender: 'F', number: 7, name: '채원', age: 34, job_category: '전문직(약사)', mbti: 'ENFJ', hobby: '요가 · 국내여행', bio: '따뜻하고 안정감 있는 관계를 소중히 여깁니다', phone_last4: '2007', contact_type: 'PHONE', contact_value: '010-5571-2007', group_no: 3, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'f-8', gender: 'F', number: 8, name: '예린', age: 31, job_category: '외국계 금융', mbti: 'ESTJ', hobby: '골프 · 파인다이닝', bio: '자기 일에 열정적이고 매너 좋은 분께 끌려요', phone_last4: '2008', contact_type: 'KAKAO', contact_value: 'yerin_golf', group_no: 3, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'f-9', gender: 'F', number: 9, name: '다은', age: 29, job_category: '대기업 디자인', mbti: 'ISFP', hobby: '도예 · 미술관', bio: '예쁜 공간과 감성적인 음악을 함께 즐기고 싶어요', phone_last4: '2009', contact_type: 'INSTA', contact_value: '@daeun.ceramic', group_no: 3, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'f-10', gender: 'F', number: 10, name: '소연', age: 32, job_category: 'IT 대기업', mbti: 'INTJ', hobby: '수영 · 재테크 공부', bio: '똑 부러지지만 가까운 사람에겐 다정한 편이에요', phone_last4: '2010', contact_type: 'KAKAO', contact_value: 'soyeon_dev', group_no: 4, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'f-11', gender: 'F', number: 11, name: '지아', age: 30, job_category: '공기업', mbti: 'ESFP', hobby: '뮤지컬 · 맛집 탐방', bio: '맛있는 거 먹으면서 수다 떠는 게 제일 행복해요', phone_last4: '2011', contact_type: 'PHONE', contact_value: '010-4418-2011', group_no: 4, attendance_status: 'ACTIVE', checked_in: true },
+        { id: 'f-12', gender: 'F', number: 12, name: '나윤', age: 35, job_category: '전문직(변리사)', mbti: 'INFP', hobby: '클래식 · 여행', bio: '결이 비슷하고 편안한 웃음이 나는 분을 만나고 싶어요', phone_last4: '2012', contact_type: 'PHONE', contact_value: '010-7763-2012', group_no: 4, attendance_status: 'ACTIVE', checked_in: true },
+      ];
+
+      const topics = [
+        { id: 't1', category: 'LIGHT', question: '최근 한 달 안에 가장 잘 샀다고 느낀 소비는 무엇인가요?', is_active: true },
+        { id: 't2', category: 'LIGHT', question: '주말에 아무 일정 없이 하루가 통째로 비면 무조건 하는 것은?', is_active: true },
+        { id: 't3', category: 'LIGHT', question: '인생에서 가장 기억에 남는 맛집이나 최애 음식이 있다면?', is_active: true },
+        { id: 't4', category: 'LIGHT', question: '요즘 퇴근 후 빠져있는 드라마, 유튜브, 혹은 책이 있나요?', is_active: true },
+        { id: 't5', category: 'LIGHT', question: '갑자기 일주일 유급휴가가 생긴다면 어디로 떠나고 싶나요?', is_active: true },
+        { id: 't6', category: 'LIFE', question: '여행 스타일은 꼼꼼한 계획형 vs 여유로운 즉흥형 중 어느 쪽인가요?', is_active: true },
+        { id: 't7', category: 'LIFE', question: '퇴근 후 스트레스가 쌓였을 때 나만의 에너지 충전법은?', is_active: true },
+        { id: 't8', category: 'LIFE', question: '금요일 밤 가장 이상적인 모습은? (와인바·운동·집에서 넷플릭스 등)', is_active: true },
+        { id: 't9', category: 'LIFE', question: '돈을 쓸 때 아끼지 않는 분야와 의외로 절약하는 분야는?', is_active: true },
+        { id: 't10', category: 'LIFE', question: '5년 뒤 내가 살고 싶은 동네나 라이프스타일을 그려본다면?', is_active: true },
+        { id: 't11', category: 'LOVE', question: '연인과 꼭 잘 맞았으면 하는 딱 한 가지 가치관은 무엇인가요?', is_active: true },
+        { id: 't12', category: 'LOVE', question: '연애할 때 이상적인 연락 빈도와 주간 데이트 횟수는 어느 정도인가요?', is_active: true },
+        { id: 't13', category: 'LOVE', question: '갈등이 생겼을 때 바로 대화로 푸는 편인가요, 잠시 정리할 시간이 필요한가요?', is_active: true },
+        { id: 't14', category: 'LOVE', question: '이성에게 가장 매력적으로 느끼는 의외의 포인트가 있다면?', is_active: true },
+        { id: 't15', category: 'LOVE', question: '취미가 비슷한 연인 vs 서로 새로운 세계를 알려주는 연인, 어느 쪽이 좋나요?', is_active: true },
+      ];
+
+      // Pre-seed a realistic round 1 active state so user immediately sees the full glory!
+      const now = Date.now();
+      return {
+        event: {
+          code: 'ROT2601',
+          title: '성수동 직장인 3:3 로테이션 살롱',
+          table_count: 4,
+          total_rounds: 4,
+          round_duration_sec: 1200,
+          fixed_gender: 'F',
+          status: 'ROUND_ACTIVE',
+          current_round: 1,
+          round_ends_at: now + 1142 * 1000,
+          paused_remaining_sec: null,
+          announcement: null,
+          ended_at: null,
+          expires_at: null,
+        },
+        participants,
+        topics,
+        draws: [
+          { id: 'd-init', round_no: 1, table_no: 1, topic_id: 't1', drawn_by_id: 'm-1', drawn_at: now - 30000 },
+        ],
+        memos: [
+          { author_id: 'm-1', target_id: 'f-1', interest_level: 'TOP', tags: ['예쁨', '취미 비슷', '대화 잘 통함'], note: '한강 러닝·내추럴 와인 취향이 완전히 겹침!' },
+        ],
+        // Pre-seed realistic opposite-gender votes so when user tests Voting -> Result, multi-match works right away!
+        choices: [
+          { voter_id: 'f-1', target_id: 'm-1', rank: 1 },
+          { voter_id: 'f-4', target_id: 'm-1', rank: 2 },
+          { voter_id: 'f-2', target_id: 'm-2', rank: 1 },
+          { voter_id: 'm-2', target_id: 'f-2', rank: 1 },
+        ],
+        matches: [],
+      };
+    }
+
+    let db = createInitialState();
+
+    // UI State
+    let ui = {
+      viewMode: window.innerWidth >= 980 ? 'split' : 'participant', // split | participant | admin
+      // Participant UI
+      loggedInId: 'm-1', // null shows QR login screen
+      loginCode: 'ROT2601',
+      loginGender: 'M',
+      loginNumber: '1',
+      loginLast4: '1001',
+      loginError: '',
+      pTab: 'table', // table | memos
+      pCat: 'RANDOM',
+      pVoteFilter: 'ALL',
+      memoTargetId: null,
+      showTopicModal: false,
+      showProfileModal: false,
+      copiedId: '',
+      // Admin UI
+      aTab: 'live', // live | setup | topics | results
+      noticeInput: '',
+      newTopicCat: 'LIGHT',
+      newTopicText: '',
+      showQrModal: false,
+      toast: '',
+    };
+
+    function showToast(msg) {
+      ui.toast = msg;
+      render();
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => { ui.toast = ''; render(); }, 2500);
+    }
+
+    // A-mode table calculation
+    function getTableNo(participant, roundNo) {
+      const tc = db.event.table_count;
+      const g = Math.min(Math.max(1, participant.group_no), tc);
+      if (participant.gender === db.event.fixed_gender) return g;
+      return ((g - 1 + (roundNo - 1)) % tc) + 1;
+    }
+
+    function getTableMembers(roundNo, tableNo) {
+      return db.participants.filter((p) => getTableNo(p, roundNo) === tableNo);
+    }
+
+    function getUsedTopicIds(roundNo, tableNo) {
+      const members = getTableMembers(roundNo, tableNo);
+      const visited = new Set([`${roundNo}:${tableNo}`]);
+      for (const m of members) {
+        for (let r = 1; r < roundNo; r++) {
+          visited.add(`${r}:${getTableNo(m, r)}`);
+        }
+      }
+      const used = new Set();
+      for (const d of db.draws) {
+        if (visited.has(`${d.round_no}:${d.table_no}`)) used.add(d.topic_id);
+      }
+      return used;
+    }
+
+    function getRemainingText() {
+      const ev = db.event;
+      let sec = ev.round_duration_sec;
+      if (ev.paused_remaining_sec != null) sec = ev.paused_remaining_sec;
+      else if (ev.round_ends_at) sec = Math.max(0, Math.ceil((ev.round_ends_at - Date.now()) / 1000));
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function computeMatches() {
+      const activeIds = new Set(db.participants.filter((p) => p.attendance_status === 'ACTIVE').map((p) => p.id));
+      const byId = new Map(db.participants.map((p) => [p.id, p]));
+      const activeChoices = db.choices.filter((c) => activeIds.has(c.voter_id) && activeIds.has(c.target_id));
+      const map = new Map(activeChoices.map((c) => [`${c.voter_id}->${c.target_id}`, c.rank]));
+      const seen = new Set();
+      const out = [];
+      for (const c of activeChoices) {
+        const v = byId.get(c.voter_id);
+        const t = byId.get(c.target_id);
+        if (!v || !t || v.gender === t.gender) continue;
+        const rev = map.get(`${c.target_id}->${c.voter_id}`);
+        if (!rev) continue;
+        const maleId = v.gender === 'M' ? v.id : t.id;
+        const femaleId = v.gender === 'F' ? v.id : t.id;
+        const key = `${maleId}:${femaleId}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({
+          id: `mt-${key}`,
+          male_id: maleId,
+          female_id: femaleId,
+          male_rank: v.gender === 'M' ? c.rank : rev,
+          female_rank: v.gender === 'F' ? c.rank : rev,
+        });
+      }
+      db.matches = out;
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // Actions (Exposed on window.act)
+    // =========================================================================
+    window.act = {
+      setView(m) { ui.viewMode = m; render(); },
+      setAdminTab(t) { ui.aTab = t; render(); },
+      setParticipantTab(t) { ui.pTab = t; render(); },
+      setCategory(c) { ui.pCat = c; render(); },
+      setVoteFilter(f) { ui.pVoteFilter = f; render(); },
+      switchParticipant(id) { ui.loggedInId = id; ui.memoTargetId = null; ui.showProfileModal = false; render(); showToast('체험 참가자 전환 완료'); },
+      logout() { ui.loggedInId = null; ui.loginError = ''; render(); },
+      presetLogin(g, n, l4) { ui.loginGender = g; ui.loginNumber = String(n); ui.loginLast4 = l4; render(); },
+      submitLogin(e) {
+        e.preventDefault();
+        const code = document.getElementById('l-code').value.trim().toUpperCase();
+        const num = Number(document.getElementById('l-num').value);
+        const last4 = document.getElementById('l-last4').value.trim();
+        const agree = document.getElementById('l-agree').checked;
+        if (code !== db.event.code) { ui.loginError = '행사 코드가 일치하지 않습니다 (ROT2601)'; return render(); }
+        if (!agree) { ui.loginError = '입장 전 안내 사항에 동의해 주세요.'; return render(); }
+        const found = db.participants.find((p) => p.gender === ui.loginGender && p.number === num && p.phone_last4 === last4);
+        if (!found) { ui.loginError = '성별·번호 또는 휴대폰 뒷자리 4자리가 일치하지 않습니다.'; return render(); }
+        if (found.attendance_status !== 'ACTIVE') { ui.loginError = '현재 불참 또는 중도 이탈 처리된 참가자입니다.'; return render(); }
+        found.checked_in = true;
+        ui.loggedInId = found.id;
+        ui.loginError = '';
+        render();
+        showToast(`${found.name}님 환영합니다!`);
+      },
+      drawTopic() {
+        const me = db.participants.find((p) => p.id === ui.loggedInId);
+        if (!me || db.event.status !== 'ROUND_ACTIVE') return;
+        const r = db.event.current_round;
+        const tNo = getTableNo(me, r);
+        const used = getUsedTopicIds(r, tNo);
+        const pool = db.topics.filter((t) => t.is_active && !used.has(t.id) && (ui.pCat === 'RANDOM' || t.category === ui.pCat));
+        if (pool.length === 0) {
+          return showToast('해당 카테고리의 미사용 주제를 모두 사용했습니다!');
+        }
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        db.draws.push({ id: `d-${Date.now()}`, round_no: r, table_no: tNo, topic_id: chosen.id, drawn_by_id: me.id, drawn_at: Date.now() });
+        render();
+        showToast(`테이블 ${tNo} 전체에 새 주제가 뽑혔습니다`);
+      },
+      openMemo(targetId) {
+        const t = db.participants.find((p) => p.id === targetId);
+        if (!t || t.attendance_status !== 'ACTIVE') return;
+        ui.memoTargetId = targetId;
+        render();
+      },
+      closeMemo() { ui.memoTargetId = null; render(); },
+      setInterest(targetId, level) {
+        let m = db.memos.find((x) => x.author_id === ui.loggedInId && x.target_id === targetId);
+        if (!m) { m = { author_id: ui.loggedInId, target_id: targetId, interest_level: level, tags: [], note: '' }; db.memos.push(m); }
+        else { m.interest_level = m.interest_level === level ? null : level; }
+        render();
+      },
+      toggleTag(targetId, tag) {
+        let m = db.memos.find((x) => x.author_id === ui.loggedInId && x.target_id === targetId);
+        if (!m) { m = { author_id: ui.loggedInId, target_id: targetId, interest_level: null, tags: [tag], note: '' }; db.memos.push(m); }
+        else { m.tags = m.tags.includes(tag) ? m.tags.filter((x) => x !== tag) : [...m.tags, tag]; }
+        render();
+      },
+      updateNote(targetId, text) {
+        let m = db.memos.find((x) => x.author_id === ui.loggedInId && x.target_id === targetId);
+        if (!m) { m = { author_id: ui.loggedInId, target_id: targetId, interest_level: null, tags: [], note: text }; db.memos.push(m); }
+        else { m.note = text; }
+        const badge = document.getElementById('memo-save-status');
+        if (badge) badge.textContent = '자동 저장됨 ✓';
+      },
+      toggleVote(targetId) {
+        const t = db.participants.find((p) => p.id === targetId);
+        if (!t || t.attendance_status !== 'ACTIVE') return;
+        const mine = db.choices.filter((c) => c.voter_id === ui.loggedInId).sort((a, b) => a.rank - b.rank);
+        const existing = mine.find((c) => c.target_id === targetId);
+        if (existing) {
+          db.choices = db.choices.filter((c) => !(c.voter_id === ui.loggedInId && c.target_id === targetId));
+          // re-compact ranks
+          const rest = db.choices.filter((c) => c.voter_id === ui.loggedInId).sort((a, b) => a.rank - b.rank);
+          rest.forEach((c, idx) => { c.rank = idx + 1; });
+        } else {
+          if (mine.length >= 3) return showToast('최대 3지망까지 선택 가능합니다');
+          db.choices.push({ voter_id: ui.loggedInId, target_id: targetId, rank: mine.length + 1 });
+        }
+        render();
+        showToast('선택이 반영되었습니다 (마감 전 수정 가능)');
+      },
+      copyContact(val, id) {
+        navigator.clipboard?.writeText(val).catch(() => {});
+        ui.copiedId = id;
+        render();
+        showToast(`연락처 복사 완료: ${val}`);
+        setTimeout(() => { ui.copiedId = ''; render(); }, 1800);
+      },
+      saveProfile(e) {
+        e.preventDefault();
+        const me = db.participants.find((p) => p.id === ui.loggedInId);
+        if (!me) return;
+        me.name = document.getElementById('pf-name').value.trim() || me.name;
+        me.age = Number(document.getElementById('pf-age').value) || me.age;
+        me.job_category = document.getElementById('pf-job').value.trim() || me.job_category;
+        me.mbti = document.getElementById('pf-mbti').value.trim().toUpperCase() || me.mbti;
+        me.hobby = document.getElementById('pf-hobby').value.trim() || me.hobby;
+        me.bio = document.getElementById('pf-bio').value.trim() || me.bio;
+        me.contact_type = document.getElementById('pf-ctype').value;
+        me.contact_value = document.getElementById('pf-cval').value.trim() || me.contact_value;
+        ui.showProfileModal = false;
+        render();
+        showToast('내 프로필 및 공개 연락처가 저장되었습니다');
+      },
+      // Admin Controls
+      control(action, arg) {
+        const ev = db.event;
+        const now = Date.now();
+        if (action === 'START_ROUND') {
+          ev.current_round = arg || Math.min(ev.total_rounds, ev.current_round + 1);
+          ev.status = 'ROUND_ACTIVE';
+          ev.paused_remaining_sec = null;
+          ev.round_ends_at = now + ev.round_duration_sec * 1000;
+          showToast(`${ev.current_round}라운드가 시작되었습니다`);
+        } else if (action === 'PAUSE') {
+          ev.paused_remaining_sec = Math.max(0, Math.ceil((ev.round_ends_at - now) / 1000));
+          ev.round_ends_at = null;
+          showToast('타이머 일시정지');
+        } else if (action === 'RESUME') {
+          ev.round_ends_at = now + (ev.paused_remaining_sec || 60) * 1000;
+          ev.paused_remaining_sec = null;
+          showToast('타이머 재개');
+        } else if (action === 'EXTEND') {
+          if (ev.paused_remaining_sec != null) ev.paused_remaining_sec += arg;
+          else if (ev.round_ends_at) ev.round_ends_at += arg * 1000;
+          showToast(`+${arg / 60}분 연장되었습니다`);
+        } else if (action === 'END_ROUND') {
+          ev.status = 'ROUND_WAIT';
+          ev.round_ends_at = null;
+          ev.paused_remaining_sec = null;
+          showToast(`${ev.current_round}라운드 종료 (이동·대기 화면 전환)`);
+        } else if (action === 'OPEN_VOTING') {
+          ev.status = 'VOTING';
+          ev.round_ends_at = null;
+          ev.paused_remaining_sec = null;
+          showToast('최종 1~3지망 선택이 열렸습니다');
+        } else if (action === 'PUBLISH_RESULTS') {
+          computeMatches();
+          ev.status = 'RESULT';
+          ev.ended_at = now;
+          ev.expires_at = now + 24 * 60 * 60 * 1000;
+          showToast(`상호 매칭 ${db.matches.length}쌍 공개 완료 (24시간 유효)`);
+        } else if (action === 'EXPIRE_NOW') {
+          ev.status = 'EXPIRED';
+          showToast('24시간 만료 상태 미리보기 적용');
+        } else if (action === 'ANNOUNCEMENT') {
+          ev.announcement = arg || null;
+          showToast(arg ? '전체 공지 발송 완료' : '전체 공지 해제');
+        } else if (action === 'RESET') {
+          db = createInitialState();
+          ui.loggedInId = 'm-1';
+          showToast('초기 데모 상태로 복원되었습니다');
+        }
+        render();
+      },
+      sendCustomNotice() {
+        const input = document.getElementById('admin-notice-input');
+        if (!input || !input.value.trim()) return;
+        window.act.control('ANNOUNCEMENT', input.value.trim());
+        input.value = '';
+      },
+      setAttendance(pid, st) {
+        const p = db.participants.find((x) => x.id === pid);
+        if (!p) return;
+        p.attendance_status = st;
+        render();
+        showToast(`${p.gender === 'M' ? '남' : '여'} ${p.number}번 ${p.name} → ${st === 'ACTIVE' ? '정상' : st === 'NO_SHOW' ? '노쇼' : '중도 이탈'}`);
+      },
+      setGroup(pid, g) {
+        const p = db.participants.find((x) => x.id === pid);
+        if (!p) return;
+        p.group_no = Number(g);
+        render();
+        showToast(`${p.name} 조 배정 변경 완료`);
+      },
+      addTopic(e) {
+        e.preventDefault();
+        const cat = document.getElementById('new-topic-cat').value;
+        const q = document.getElementById('new-topic-text').value.trim();
+        if (!q) return;
+        db.topics.unshift({ id: `tc-${Date.now()}`, category: cat, question: q, is_active: true });
+        document.getElementById('new-topic-text').value = '';
+        render();
+        showToast('새 아이스브레이킹 주제 추가됨');
+      },
+      toggleTopic(tid) {
+        const t = db.topics.find((x) => x.id === tid);
+        if (t) t.is_active = !t.is_active;
+        render();
+      },
+      downloadCsv() {
+        computeMatches();
+        const byId = new Map(db.participants.map((p) => [p.id, p]));
+        const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = ['=== 상호 매칭 결과 ===', ['남성', '연락처', '지망', '여성', '연락처', '지망'].map(q).join(',')];
+        for (const m of db.matches) {
+          const ma = byId.get(m.male_id), fe = byId.get(m.female_id);
+          if (!ma || !fe) continue;
+          rows.push([`남 ${ma.number}번 ${ma.name}`, `${ma.contact_type}:${ma.contact_value}`, `${m.male_rank}지망`, `여 ${fe.number}번 ${fe.name}`, `${fe.contact_type}:${fe.contact_value}`, `${m.female_rank}지망`].map(q).join(','));
+        }
+        rows.push('', '=== 참가자 호감도 및 메모 ===', ['작성자', '대상', '호감도', '태그', '메모'].map(q).join(','));
+        for (const mm of db.memos) {
+          const a = byId.get(mm.author_id), t = byId.get(mm.target_id);
+          if (!a || !t) continue;
+          rows.push([`${a.gender === 'M' ? '남' : '여'} ${a.number}번 ${a.name}`, `${t.gender === 'M' ? '남' : '여'} ${t.number}번 ${t.name}`, INTEREST_META[mm.interest_level]?.label || '-', (mm.tags || []).join('/'), mm.note || ''].map(q).join(','));
+        }
+        const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mingle-results-${db.event.code}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('매칭표·메모 CSV 파일이 다운로드되었습니다');
+      },
+    };
+
+    // =========================================================================
+    // Render Participant Mobile View
+    // =========================================================================
+    function renderParticipantView() {
+      const ev = db.event;
+      if (!ui.loggedInId) {
+        return `
+          <div class="meadow-bg rounded-[32px] p-5 min-h-[680px] flex items-center justify-center">
+            <div class="glass-login rounded-[30px] p-6 w-full max-w-[360px]">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold tracking-wider px-3 py-1 rounded-full bg-white/65 text-[#223d2d]">MINGLE GLASS · 3:3 SALON</span>
+                <span class="text-base">✨</span>
+              </div>
+              <h2 class="serif text-[26px] font-bold text-[#14241a] mt-4 mb-1">현장 입장하기</h2>
+              <p class="text-xs text-[#1a2e22]/80 mb-5 leading-relaxed">사전 등록된 번호와 휴대폰 뒷자리 4자리로 즉시 입장하세요.</p>
+
+              <form onsubmit="act.submitLogin(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-[#1b3023] mb-1">행사 코드</label>
+                  <input id="l-code" value="${esc(ui.loginCode)}" class="w-full rounded-2xl px-3.5 py-2.5 text-sm bg-white/40 border border-white/70 text-[#14241a] outline-none focus:bg-white/75" />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-semibold text-[#1b3023] mb-1">성별</label>
+                    <div class="flex p-1 rounded-full bg-white/45 border border-white/70">
+                      <button type="button" onclick="ui.loginGender='M';render()" class="flex-1 py-1.5 text-xs font-bold rounded-full ${ui.loginGender === 'M' ? 'bg-[#1e2522] text-white' : 'text-[#2b4034]'}">남성</button>
+                      <button type="button" onclick="ui.loginGender='F';render()" class="flex-1 py-1.5 text-xs font-bold rounded-full ${ui.loginGender === 'F' ? 'bg-[#1e2522] text-white' : 'text-[#2b4034]'}">여성</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-[#1b3023] mb-1">참가 번호</label>
+                    <input id="l-num" type="number" value="${esc(ui.loginNumber)}" class="w-full rounded-2xl px-3.5 py-2 text-sm bg-white/40 border border-white/70 text-[#14241a] outline-none focus:bg-white/75" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-[#1b3023] mb-1">휴대폰 뒷자리 4자리</label>
+                  <input id="l-last4" maxlength="4" value="${esc(ui.loginLast4)}" class="w-full rounded-2xl px-3.5 py-2.5 text-sm bg-white/40 border border-white/70 text-[#14241a] outline-none focus:bg-white/75" />
+                </div>
+                <label class="flex items-start gap-2 text-[11.5px] text-[#1a2e22] leading-snug pt-1 cursor-pointer">
+                  <input id="l-agree" type="checkbox" checked class="mt-0.5 accent-[#2c7a5f]" />
+                  <span>상호 매칭 시 선택한 연락처 자동 공개 및 메모·호감도 호스트 열람에 동의합니다.</span>
+                </label>
+                ${ui.loginError ? `<div class="p-2.5 rounded-xl bg-rose-100/90 text-rose-800 text-xs font-semibold">${esc(ui.loginError)}</div>` : ''}
+                <button type="submit" class="w-full py-3 rounded-full bg-[#1e2422] text-white text-sm font-semibold shadow-lg hover:opacity-95 cursor-pointer">살롱 입장하기</button>
+              </form>
+
+              <div class="mt-4 pt-3 border-t border-white/45">
+                <div class="text-[11px] font-semibold text-[#1b3023]/80 mb-2">빠른 체험 계정</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="act.presetLogin('M',1,'1001')" class="px-2.5 py-1 rounded-full bg-white/70 text-xs font-semibold text-[#1d3025] cursor-pointer">남 1번 민수 (1001)</button>
+                  <button type="button" onclick="act.presetLogin('F',1,'2001')" class="px-2.5 py-1 rounded-full bg-white/70 text-xs font-semibold text-[#1d3025] cursor-pointer">여 1번 지수 (2001)</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      const me = db.participants.find((p) => p.id === ui.loggedInId);
+      const activeRound = ev.current_round || 1;
+      const nextRound = Math.min(ev.total_rounds, ev.current_round + 1);
+      const curTable = getTableNo(me, activeRound);
+      const nextTable = getTableNo(me, nextRound);
+      const allOpp = db.participants.filter((p) => p.gender !== me.gender).sort((a, b) => a.number - b.number);
+      const curPartners = allOpp.filter((p) => getTableNo(p, activeRound) === curTable);
+      const myMemoMap = new Map(db.memos.filter((m) => m.author_id === me.id).map((m) => [m.target_id, m]));
+      const usedTopics = getUsedTopicIds(activeRound, curTable);
+      const tableDraws = db.draws.filter((d) => d.round_no === activeRound && d.table_no === curTable).sort((a, b) => b.drawn_at - a.drawn_at);
+      const curTopic = tableDraws[0] ? db.topics.find((t) => t.id === tableDraws[0].topic_id) : null;
+
+      if (ev.status === 'EXPIRED') {
+        return `
+          <div class="phone-frame p-5 min-h-[680px] flex flex-col justify-center items-center text-center">
+            <div class="glass rounded-[28px] p-7 w-full">
+              <div class="w-14 h-14 rounded-full bg-[#d5f0e5] mx-auto mb-3 flex items-center justify-center text-2xl">⏳</div>
+              <h2 class="serif text-xl font-bold mb-2">행사가 만료되었습니다</h2>
+              <p class="text-xs text-[#52635e] leading-relaxed mb-5">개인정보 보호를 위해 행사 종료 후 24시간이 지나 프로필과 매칭 결과 열람이 자동 종료되었습니다.</p>
+              <button onclick="act.logout()" class="px-5 py-2.5 rounded-full glass text-xs font-semibold cursor-pointer">입장 화면으로</button>
+            </div>
+          </div>`;
+      }
+
+      const renderPartnerCard = (p, roundLabel) => {
+        const isOff = p.attendance_status !== 'ACTIVE';
+        const memo = myMemoMap.get(p.id);
+        const im = memo?.interest_level ? INTEREST_META[memo.interest_level] : null;
+        return `
+          <div onclick="${isOff ? '' : `act.openMemo('${p.id}')`}" class="glass-mint rounded-[26px] p-4 transition-all ${isOff ? 'card-dimmed' : 'cursor-pointer hover:-translate-y-0.5'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm shrink-0 shadow-inner ${p.gender === 'F' ? 'bg-gradient-to-br from-rose-100 to-violet-100 text-rose-900' : 'bg-gradient-to-br from-emerald-100 to-sky-100 text-emerald-900'}">${p.number}</div>
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-[15px]">${p.gender === 'M' ? '남' : '여'} ${p.number}번 · ${esc(p.name)}</span>
+                    <span class="text-xs text-[#52635e]">${p.age}세</span>
+                    ${roundLabel ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-white/80 text-[#52635e] font-semibold">${roundLabel}R</span>` : ''}
+                  </div>
+                  <div class="text-xs text-[#52635e] mt-0.5">${esc(p.job_category)}</div>
+                </div>
+              </div>
+              ${isOff
+                ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-200/90 text-slate-600">${p.attendance_status === 'NO_SHOW' ? '불참' : '중도 이탈'}</span>`
+                : im
+                  ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${im.cls}">${im.emoji} ${im.label}</span>`
+                  : ''}
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mt-3">
+              <span class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-white/80 border border-white text-[#475853] font-medium">${esc(p.mbti)}</span>
+              <span class="text-[11.5px] px-2.5 py-0.5 rounded-full bg-white/80 border border-white text-[#475853] font-medium">${esc(p.hobby)}</span>
+            </div>
+
+            <p class="text-[13px] text-[#1f2c28] mt-2.5 leading-snug">“${esc(p.bio)}”</p>
+
+            ${!isOff && memo && (memo.tags?.length || memo.note) ? `
+              <div class="mt-2.5 p-2.5 rounded-2xl bg-white/75 border border-white/90">
+                ${memo.tags?.length ? `<div class="flex flex-wrap gap-1 mb-1">${memo.tags.map((t) => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-[#d5f0e5] text-[#22664d] font-semibold">#${esc(t)}</span>`).join('')}</div>` : ''}
+                ${memo.note ? `<div class="text-xs text-[#4b5d58]">📝 ${esc(memo.note)}</div>` : ''}
+              </div>` : ''}
+
+            ${!isOff ? `
+              <div class="flex items-center gap-2 mt-3">
+                <div class="flex-1 text-center py-2 rounded-full bg-white/80 border border-white text-xs font-semibold text-[#1a2421] shadow-sm">
+                  ✏️ ${memo ? '메모 · 호감도 수정' : '간단 메모 남기기'}
+                </div>
+                <div class="w-9 h-9 rounded-full bg-white/85 border border-white flex items-center justify-center text-sm shadow-sm">
+                  ${im ? im.emoji : '🤍'}
+                </div>
+              </div>` : ''}
+          </div>`;
+      };
+
+      let bodyHtml = '';
+
+      if ((ev.status === 'READY' || ev.status === 'ROUND_WAIT') && ui.pTab === 'table') {
+        bodyHtml = `
+          <div class="glass-mint rounded-[28px] p-6 text-center my-2">
+            <div class="w-14 h-14 rounded-full bg-white/90 mx-auto mb-3 flex items-center justify-center text-2xl shadow-md">✨</div>
+            <span class="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-white/80 text-[#2c7a5f] mb-2">
+              ${ev.status === 'READY' ? '행사 시작 대기' : `${ev.current_round}라운드 종료`}
+            </span>
+            <h3 class="serif text-xl font-bold mb-2">
+              ${ev.status === 'READY' ? `테이블 ${curTable}에 착석해 주세요` : ev.current_round >= ev.total_rounds ? '모든 라운드가 완료되었습니다' : `테이블 ${nextTable}으로 이동해 주세요`}
+            </h3>
+            <p class="text-xs text-[#52635e] leading-relaxed mb-4">
+              ${ev.status === 'READY'
+                ? '관리자가 1라운드를 시작하면 현재 테이블 프로필 카드와 아이스브레이킹 배너가 열립니다.'
+                : '관리자가 다음 라운드를 시작할 때까지 대기하며 방금 만난 분들의 메모를 정리해 보세요.'}
+            </p>
+            <button onclick="act.setParticipantTab('memos')" class="px-5 py-2.5 rounded-full bg-[#1e2422] text-white text-xs font-semibold cursor-pointer">✏️ 메모 정리하기</button>
+          </div>`;
+      } else if (ev.status === 'ROUND_ACTIVE' && ui.pTab === 'table') {
+        bodyHtml = `
+          <!-- 맨 위 칸: 아이스브레이킹 주제 뽑기 배너 -->
+          <div class="ice-banner rounded-[26px] p-4 text-white">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold flex items-center gap-1.5">🎲 테이블 ${curTable} 아이스브레이킹</span>
+              <button onclick="ui.showTopicModal=true;render()" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/20 border border-white/40 text-white cursor-pointer">
+                주제 목록 (${usedTopics.size}개 사용)
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              ${['RANDOM', 'LIGHT', 'LIFE', 'LOVE'].map((c) => `
+                <button onclick="act.setCategory('${c}')" class="text-[11.5px] font-semibold px-2.5 py-1 rounded-full cursor-pointer transition ${ui.pCat === c ? 'bg-white text-[#1f624a]' : 'bg-white/20 text-white border border-white/35'}">${CAT_LABELS[c]}</button>
+              `).join('')}
+            </div>
+            <div class="mt-3 p-3.5 rounded-[18px] bg-white/95 text-[#1a2421] shadow-md">
+              ${curTopic ? `
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#d5f0e5] text-[#22664d]">${CAT_LABELS[curTopic.category]}</span>
+                  <span class="text-[11px] text-[#7c8d88]">테이블 6명 실시간 동기화</span>
+                </div>
+                <p class="serif text-[15px] font-bold leading-snug m-0">“${esc(curTopic.question)}”</p>
+              ` : `<p class="text-xs text-[#52635e] text-center py-1 m-0">아래 [주제 뽑기]를 눌러 대화를 시작해 보세요!</p>`}
+            </div>
+            <div class="flex items-center justify-between mt-3">
+              <span class="text-[11px] text-white/90">이미 사용된 주제는 자동 제외</span>
+              <button onclick="act.drawTopic()" class="px-4 py-2 rounded-full bg-[#1e2422] text-white text-xs font-semibold shadow-md cursor-pointer">🎲 주제 뽑기</button>
+            </div>
+          </div>
+
+          <!-- 현재 테이블 상대방 프로필 카드 -->
+          <div class="mt-4 space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold text-[#1a2421]">현재 테이블 상대 (${curPartners.length}명)</span>
+              <span class="text-[11px] text-[#6d7e79]">카드 클릭 시 간단 메모</span>
+            </div>
+            ${curPartners.map((p) => renderPartnerCard(p, null)).join('')}
+          </div>`;
+      } else if (ui.pTab === 'memos' && ev.status !== 'VOTING' && ev.status !== 'RESULT') {
+        bodyHtml = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-xs font-bold">전체 이성 메모 (${allOpp.length}명)</span>
+              <span class="text-[11px] text-[#6d7e79]">최종 선택 화면 자동 연동</span>
+            </div>
+            ${allOpp.map((p) => {
+              let metR = null;
+              for (let r = 1; r <= ev.total_rounds; r++) {
+                if (getTableNo(p, r) === getTableNo(me, r)) metR = r;
+              }
+              return renderPartnerCard(p, metR);
+            }).join('')}
+          </div>`;
+      } else if (ev.status === 'VOTING') {
+        const myVotes = db.choices.filter((c) => c.voter_id === me.id).sort((a, b) => a.rank - b.rank);
+        const voteMap = new Map(myVotes.map((c) => [c.target_id, c.rank]));
+        const rankOrder = { TOP: 0, GOOD: 1, NORMAL: 2, PASS: 3 };
+        const filtered = allOpp
+          .filter((p) => {
+            const lv = myMemoMap.get(p.id)?.interest_level;
+            if (ui.pVoteFilter === 'TOP') return lv === 'TOP';
+            if (ui.pVoteFilter === 'GOOD') return lv === 'TOP' || lv === 'GOOD';
+            return true;
+          })
+          .sort((a, b) => {
+            const aOff = a.attendance_status !== 'ACTIVE' ? 1 : 0;
+            const bOff = b.attendance_status !== 'ACTIVE' ? 1 : 0;
+            if (aOff !== bOff) return aOff - bOff;
+            if (ui.pVoteFilter === 'NUMBER') return a.number - b.number;
+            const ar = rankOrder[myMemoMap.get(a.id)?.interest_level] ?? 4;
+            const br = rankOrder[myMemoMap.get(b.id)?.interest_level] ?? 4;
+            return ar !== br ? ar - br : a.number - b.number;
+          });
+
+        bodyHtml = `
+          <div class="glass-mint rounded-[26px] p-4 mb-3">
+            <div class="flex items-center justify-between">
+              <h3 class="serif text-lg font-bold m-0">최종 1~3지망 선택</h3>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#d5f0e5] text-[#22664d]">마감 전 수정 가능</span>
+            </div>
+            <p class="text-[11.5px] text-[#52635e] mt-1 mb-3">복수 매칭 가능 · 지망 순위는 상대에게 비공개됩니다.</p>
+            <div class="grid grid-cols-3 gap-2">
+              ${[1, 2, 3].map((r) => {
+                const ch = myVotes.find((c) => c.rank === r);
+                const tp = ch ? db.participants.find((p) => p.id === ch.target_id) : null;
+                return `
+                  <div onclick="${tp ? `act.toggleVote('${tp.id}')` : ''}" class="p-2 rounded-2xl text-center ${tp ? 'bg-white border-2 border-[#4ba886] cursor-pointer' : 'bg-white/45 border border-dashed border-slate-300'}">
+                    <div class="text-[11px] font-bold text-[#2c7a5f]">${r}지망</div>
+                    <div class="text-xs font-bold mt-1 ${tp ? 'text-[#1a2421]' : 'text-slate-400'}">${tp ? `${tp.number}번 ${esc(tp.name)}` : '미선택'}</div>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            ${[['ALL', '호감순'], ['TOP', '💖 가장 관심'], ['GOOD', '💚 관심 이상'], ['NUMBER', '번호순']].map(([k, l]) => `
+              <button onclick="act.setVoteFilter('${k}')" class="text-xs font-semibold px-3 py-1.5 rounded-full cursor-pointer ${ui.pVoteFilter === k ? 'bg-[#3d9a79] text-white' : 'bg-white/80 text-[#495a55] border border-white'}">${l}</button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-2.5">
+            ${filtered.map((p) => {
+              const isOff = p.attendance_status !== 'ACTIVE';
+              const rnk = voteMap.get(p.id);
+              const memo = myMemoMap.get(p.id);
+              const im = memo?.interest_level ? INTEREST_META[memo.interest_level] : null;
+              return `
+                <div onclick="${isOff ? '' : `act.toggleVote('${p.id}')`}" class="glass-mint rounded-[22px] p-3.5 ${isOff ? 'card-dimmed' : 'cursor-pointer'} ${rnk ? 'ring-2 ring-[#4ba886]' : ''}">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs ${p.gender === 'F' ? 'bg-rose-100 text-rose-900' : 'bg-emerald-100 text-emerald-900'}">${p.number}</div>
+                      <div>
+                        <div class="font-bold text-sm">${p.gender === 'M' ? '남' : '여'} ${p.number}번 · ${esc(p.name)} <span class="text-xs font-normal text-[#52635e]">${p.age}세</span></div>
+                        <div class="text-[11.5px] text-[#52635e]">${esc(p.job_category)} · ${esc(p.mbti)}</div>
+                      </div>
+                    </div>
+                    ${isOff
+                      ? `<span class="text-[11px] font-bold px-2 py-1 rounded-full bg-slate-200 text-slate-600">${p.attendance_status === 'NO_SHOW' ? '불참' : '중도 이탈'}</span>`
+                      : rnk
+                        ? `<span class="text-xs font-bold px-3 py-1 rounded-full bg-[#3d9a79] text-white">${rnk}지망 ✓</span>`
+                        : `<span class="text-xs font-semibold px-3 py-1 rounded-full bg-white/85 border border-white text-[#1a2421]">선택</span>`}
+                  </div>
+                  ${memo && (im || memo.note || memo.tags?.length) ? `
+                    <div class="mt-2 pt-2 border-t border-white/80">
+                      <div class="flex flex-wrap gap-1 items-center">
+                        ${im ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${im.cls}">${im.emoji} ${im.label}</span>` : ''}
+                        ${(memo.tags || []).map((t) => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-white/80 text-[#495a55]">#${esc(t)}</span>`).join('')}
+                      </div>
+                      ${memo.note ? `<div class="text-xs text-[#52635e] mt-1">📝 ${esc(memo.note)}</div>` : ''}
+                    </div>` : ''}
+                </div>`;
+            }).join('')}
+          </div>`;
+      } else if (ev.status === 'RESULT') {
+        const myMatches = db.matches
+          .filter((m) => m.male_id === me.id || m.female_id === me.id)
+          .map((m) => ({ id: m.id, partner: db.participants.find((p) => p.id === (m.male_id === me.id ? m.female_id : m.male_id)) }))
+          .filter((x) => x.partner);
+
+        bodyHtml = `
+          <div class="glass-mint rounded-[26px] p-5 text-center mb-3">
+            <span class="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 mb-2">매칭 결과 발표</span>
+            <h3 class="serif text-xl font-bold mb-1">
+              ${myMatches.length > 0 ? `${myMatches.length}명의 인연과 매칭되었습니다` : '이번에는 매칭이 성사되지 않았습니다'}
+            </h3>
+            <p class="text-xs text-[#52635e] leading-relaxed m-0">
+              ${myMatches.length > 0 ? '상대방이 선택한 연락처가 공개되었습니다. 24시간 후 자동 만료됩니다.' : '함께해 주셔서 감사합니다.'}
+            </p>
+          </div>
+          <div class="space-y-3">
+            ${myMatches.map(({ id, partner: p }) => `
+              <div class="glass-mint rounded-[24px] p-4">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-sm ${p.gender === 'F' ? 'bg-rose-100 text-rose-900' : 'bg-emerald-100 text-emerald-900'}">${p.number}</div>
+                    <div>
+                      <div class="font-bold text-[15px]">${p.gender === 'M' ? '남' : '여'} ${p.number}번 · ${esc(p.name)} <span class="text-xs font-normal text-[#52635e]">${p.age}세</span></div>
+                      <div class="text-xs text-[#52635e]">${esc(p.job_category)} · ${esc(p.mbti)}</div>
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">💖 매칭</span>
+                </div>
+                <div class="mt-3 p-3 rounded-2xl bg-white/90 border border-white flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[11px] text-[#6d7e79]">${CONTACT_LABELS[p.contact_type]}</div>
+                    <div class="text-sm font-bold text-[#1a2421] mt-0.5">${esc(p.contact_value)}</div>
+                  </div>
+                  <button onclick="act.copyContact('${esc(p.contact_value)}','${id}')" class="px-3.5 py-2 rounded-full bg-[#1e2422] text-white text-xs font-semibold cursor-pointer">
+                    ${ui.copiedId === id ? '복사됨 ✓' : '복사'}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          ${ev.expires_at ? `<div class="text-[11px] text-[#6d7e79] text-center mt-4">만료 예정: ${new Date(ev.expires_at).toLocaleString('ko-KR')} (24시간)</div>` : ''}`;
+      }
+
+      return `
+        <div class="phone-frame p-4 min-h-[700px] flex flex-col justify-between relative">
+          <div>
+            <!-- Participant Header -->
+            <div class="glass rounded-[22px] p-3.5 mb-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#d5f0e5] text-[#22664d]">${me.gender === 'M' ? '남' : '여'} ${me.number}번 · ${esc(me.name)}</span>
+                    <span class="text-[11px] font-semibold text-[#52635e]">${ev.status === 'ROUND_ACTIVE' ? `${ev.current_round}/${ev.total_rounds} 라운드` : STATUS_LABELS[ev.status]}</span>
+                  </div>
+                  <div class="flex items-center gap-2 mt-1.5">
+                    <span class="text-lg font-bold tracking-tight">테이블 ${ev.status === 'ROUND_WAIT' ? nextTable : curTable}</span>
+                    ${ev.status === 'ROUND_ACTIVE' ? `<span id="p-timer" class="tabular-nums text-xs font-bold px-2.5 py-0.5 rounded-full bg-white/85 ${ev.paused_remaining_sec != null ? 'text-amber-700' : 'text-[#22664d]'}">⏱ ${getRemainingText()}${ev.paused_remaining_sec != null ? ' 정지' : ''}</span>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="ui.showProfileModal=true;render()" title="내 프로필" class="w-9 h-9 rounded-full bg-white/85 border border-white flex items-center justify-center text-sm shadow-sm cursor-pointer">👤</button>
+                  <button onclick="act.logout()" title="QR 로그인 화면 보기" class="w-9 h-9 rounded-full bg-white/85 border border-white flex items-center justify-center text-xs shadow-sm cursor-pointer">🚪</button>
+                </div>
+              </div>
+              <div class="mt-2 pt-2 border-t border-white/70 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+                <span class="text-[11px] text-[#6d7e79]">시점 전환:</span>
+                ${['m-1', 'f-1', 'm-4', 'f-4'].map((pid) => {
+                  const pp = db.participants.find((x) => x.id === pid);
+                  return `<button onclick="act.switchParticipant('${pid}')" class="text-[11px] px-2 py-0.5 rounded-full cursor-pointer ${ui.loggedInId === pid ? 'bg-[#1e2422] text-white font-semibold' : 'bg-white/70 text-[#495a55]'}">${pp.gender === 'M' ? '남' : '여'}${pp.number} ${pp.name}</button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            ${ev.announcement ? `<div class="mb-3 px-3.5 py-2.5 rounded-2xl bg-amber-50/95 border border-amber-200/80 text-amber-900 text-xs font-semibold flex items-center gap-2 shadow-sm">🔔 <span>${esc(ev.announcement)}</span></div>` : ''}
+
+            ${bodyHtml}
+          </div>
+
+          ${ev.status !== 'VOTING' && ev.status !== 'RESULT' ? `
+            <div class="sticky bottom-2 mt-4 flex justify-center">
+              <div class="glass rounded-full p-1.5 inline-flex gap-1 shadow-lg">
+                <button onclick="act.setParticipantTab('table')" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer ${ui.pTab === 'table' ? 'bg-[#1e2422] text-white' : 'text-[#4b5d58]'}">👥 현재 테이블</button>
+                <button onclick="act.setParticipantTab('memos')" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer ${ui.pTab === 'memos' ? 'bg-[#1e2422] text-white' : 'text-[#4b5d58]'}">📝 전체 메모 (${myMemoMap.size})</button>
+              </div>
+            </div>` : ''}
+        </div>`;
+    }
+
+    // =========================================================================
+    // Render Admin Dashboard View
+    // =========================================================================
+    function renderAdminView() {
+      const ev = db.event;
+      const byId = new Map(db.participants.map((p) => [p.id, p]));
+      const activePs = db.participants.filter((p) => p.attendance_status === 'ACTIVE');
+      const displayRound = ev.current_round || 1;
+      const votersSet = new Set(db.choices.map((c) => c.voter_id));
+      const pendingVoters = activePs.filter((p) => !votersSet.has(p.id));
+
+      let content = '';
+
+      if (ui.aTab === 'live') {
+        const tables = [1, 2, 3, 4].map((tNo) => {
+          const members = getTableMembers(displayRound, tNo);
+          const tDraws = db.draws.filter((d) => d.round_no === displayRound && d.table_no === tNo).sort((a, b) => b.drawn_at - a.drawn_at);
+          const latest = tDraws[0] ? db.topics.find((t) => t.id === tDraws[0].topic_id) : null;
+          return { tNo, members, latest, count: tDraws.length };
+        });
+
+        content = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Round & Timer Card -->
+            <div class="bg-white/92 rounded-[26px] p-5 border border-white shadow-sm">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] font-bold tracking-wider text-[#6d7e79]">LIVE CONTROLLER</div>
+                  <div class="text-lg font-bold mt-0.5">${ev.current_round > 0 ? `${ev.current_round} / ${ev.total_rounds} 라운드` : '시작 전 대기'}</div>
+                </div>
+                <div id="a-timer" class="tabular-nums text-3xl font-bold ${ev.paused_remaining_sec != null ? 'text-amber-600' : 'text-[#1b2c25]'}">${getRemainingText()}</div>
+              </div>
+
+              <div class="flex flex-wrap gap-2 mt-4">
+                ${ev.status === 'READY' ? `<button onclick="act.control('START_ROUND',1)" class="px-4 py-2.5 rounded-full bg-[#1e2422] text-white text-xs font-semibold cursor-pointer">▶ 1라운드 시작</button>` : ''}
+                ${ev.status === 'ROUND_ACTIVE' ? `
+                  ${ev.paused_remaining_sec == null
+                    ? `<button onclick="act.control('PAUSE')" class="px-3.5 py-2 rounded-full bg-white border border-slate-200 text-xs font-semibold cursor-pointer">⏸ 일시정지</button>`
+                    : `<button onclick="act.control('RESUME')" class="px-3.5 py-2 rounded-full bg-[#3d9a79] text-white text-xs font-semibold cursor-pointer">▶ 재개</button>`}
+                  <button onclick="act.control('EXTEND',60)" class="px-3 py-2 rounded-full bg-white border border-slate-200 text-xs font-semibold cursor-pointer">+1분</button>
+                  <button onclick="act.control('EXTEND',300)" class="px-3 py-2 rounded-full bg-white border border-slate-200 text-xs font-semibold cursor-pointer">+5분</button>
+                  <button onclick="act.control('END_ROUND')" class="px-3.5 py-2 rounded-full bg-rose-100 text-rose-800 text-xs font-bold cursor-pointer">⏹ 라운드 종료 (대기)</button>
+                ` : ''}
+                ${ev.status === 'ROUND_WAIT' && ev.current_round < ev.total_rounds ? `<button onclick="act.control('START_ROUND',${ev.current_round + 1})" class="px-4 py-2.5 rounded-full bg-[#1e2422] text-white text-xs font-semibold cursor-pointer">▶ ${ev.current_round + 1}라운드 시작</button>` : ''}
+                ${(ev.status === 'ROUND_ACTIVE' || ev.status === 'ROUND_WAIT') ? `<button onclick="act.control('OPEN_VOTING')" class="px-4 py-2 rounded-full bg-[#3d9a79] text-white text-xs font-semibold cursor-pointer">💖 최종 선택 오픈</button>` : ''}
+                ${ev.status === 'VOTING' ? `<button onclick="act.control('PUBLISH_RESULTS')" class="px-4 py-2.5 rounded-full bg-[#1e2422] text-white text-xs font-semibold cursor-pointer">✨ 매칭 집계 & 결과 공개</button>` : ''}
+                ${ev.status === 'RESULT' ? `<button onclick="act.control('EXPIRE_NOW')" class="px-3.5 py-2 rounded-full bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">⏳ 24시간 만료 테스트</button>` : ''}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 mt-4 pt-3 border-t border-slate-100">
+                <span class="text-[11px] text-[#6d7e79]">빠른 전환:</span>
+                ${[1, 2, 3, 4].map((r) => `<button onclick="act.control('START_ROUND',${r})" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold cursor-pointer">${r}R</button>`).join('')}
+              </div>
+            </div>
+
+            <!-- Announcement Card -->
+            <div class="glass-sage rounded-[26px] p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-bold text-sm text-[#1a2f24]">🔔 전체 공지 배너</span>
+                ${ev.announcement ? `<button onclick="act.control('ANNOUNCEMENT','')" class="text-[11px] px-2.5 py-1 rounded-full bg-white/80 font-semibold cursor-pointer">공지 내리기</button>` : ''}
+              </div>
+              <div class="flex gap-2">
+                <input id="admin-notice-input" placeholder="모든 참가자 상단에 띄울 공지" class="flex-1 rounded-2xl px-3.5 py-2 text-xs bg-white/80 border border-white outline-none" />
+                <button onclick="act.sendCustomNotice()" class="px-4 py-2 rounded-full bg-[#1e2422] text-white text-xs font-semibold cursor-pointer">발송</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-2.5">
+                ${['5분 후 라운드 종료됩니다', '음료 리필 가능합니다', '테이블 이동 준비해 주세요'].map((pr) => `
+                  <button onclick="act.control('ANNOUNCEMENT','${pr}')" class="text-[11px] px-2.5 py-1 rounded-full bg-white/75 text-[#22392d] font-medium cursor-pointer">${pr}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Table 1~4 Squircle Grid (Inspired by Image 6) -->
+          <div class="mt-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-sm text-[#182b22] m-0">${displayRound}라운드 테이블 현황 (이탈 체크 시 참가자 카드 즉시 흐림)</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              ${tables.map((t, idx) => `
+                <div class="${idx % 2 === 0 ? 'bg-white/92 border border-white' : 'glass-sage'} rounded-[24px] p-4 shadow-sm">
+                  <div class="flex items-center justify-between mb-2.5">
+                    <span class="font-bold text-[15px]">테이블 ${t.tNo}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/80 font-semibold text-[#475853]">${t.members.length}명</span>
+                  </div>
+                  <div class="space-y-1.5">
+                    ${t.members.map((m) => `
+                      <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white/75 ${m.attendance_status !== 'ACTIVE' ? 'opacity-50' : ''}">
+                        <span class="text-xs font-semibold">${m.gender === 'M' ? '남' : '여'} ${m.number}번 · ${esc(m.name)}</span>
+                        <button onclick="act.setAttendance('${m.id}','${m.attendance_status === 'ACTIVE' ? 'LEFT_EARLY' : 'ACTIVE'}')" class="text-[11px] font-bold px-2 py-0.5 rounded-full cursor-pointer ${m.attendance_status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                          ${m.attendance_status === 'ACTIVE' ? '정상' : m.attendance_status === 'NO_SHOW' ? '노쇼' : '중도이탈'}
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <div class="mt-2.5 pt-2 border-t border-white/60 text-[11.5px] text-[#455752]">
+                    <span class="font-semibold">🎲 주제(${t.count}회):</span> ${t.latest ? esc(t.latest.question) : '미뽑기'}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          ${ev.status === 'VOTING' ? `
+            <div class="mt-4 bg-white/92 rounded-[24px] p-4 border border-white">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-bold text-sm">최종 선택 제출 현황 (${activePs.length - pendingVoters.length}/${activePs.length}명 완료)</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">미제출 ${pendingVoters.length}명</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${pendingVoters.map((p) => `<span class="text-[11px] px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 font-semibold">${p.gender === 'M' ? '남' : '여'} ${p.number}번 ${esc(p.name)}</span>`).join('')}
+              </div>
+            </div>` : ''}`;
+      } else if (ui.aTab === 'setup') {
+        content = `
+          <div class="bg-white/92 rounded-[26px] p-5 border border-white shadow-sm overflow-x-auto">
+            <h3 class="font-bold text-base mb-1">참가자 명단 & 노쇼 / 조 배정 조정</h3>
+            <p class="text-xs text-[#52635e] mb-4">조 변경 시 4라운드 전체 배정표가 즉시 재계산됩니다.</p>
+            <table class="w-full text-left border-collapse text-xs min-w-[540px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-[#6d7e79]">
+                  <th class="py-2 pr-2">참가자</th>
+                  <th class="py-2 pr-2">나이·직군</th>
+                  <th class="py-2 pr-2">공개 연락처</th>
+                  <th class="py-2 pr-2">소속 조</th>
+                  <th class="py-2">출석 상태</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${db.participants.map((p) => `
+                  <tr class="border-b border-slate-100 ${p.attendance_status !== 'ACTIVE' ? 'opacity-50' : ''}">
+                    <td class="py-2 pr-2 font-bold">${p.gender === 'M' ? '남' : '여'} ${p.number}번 ${esc(p.name)}</td>
+                    <td class="py-2 pr-2">${p.age} · ${esc(p.job_category)}</td>
+                    <td class="py-2 pr-2 text-[#52635e]">${p.contact_type}: ${esc(p.contact_value)}</td>
+                    <td class="py-2 pr-2">
+                      <select onchange="act.setGroup('${p.id}',this.value)" class="rounded-xl px-2 py-1 bg-slate-50 border border-slate-200 text-xs">
+                        ${[1, 2, 3, 4].map((g) => `<option value="${g}" ${p.group_no === g ? 'selected' : ''}>${p.gender === ev.fixed_gender ? `고정 T${g}` : `이동 ${g}조`}</option>`).join('')}
+                      </select>
+                    </td>
+                    <td class="py-2">
+                      <div class="flex gap-1">
+                        ${[['ACTIVE', '정상'], ['NO_SHOW', '노쇼'], ['LEFT_EARLY', '이탈']].map(([k, l]) => `
+                          <button onclick="act.setAttendance('${p.id}','${k}')" class="px-2 py-0.5 rounded-full text-[11px] font-bold cursor-pointer ${p.attendance_status === k ? (k === 'ACTIVE' ? 'bg-[#1e2422] text-white' : 'bg-rose-700 text-white') : 'bg-slate-100 text-slate-600'}">${l}</button>
+                        `).join('')}
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (ui.aTab === 'topics') {
+        content = `
+          <div class="bg-white/92 rounded-[26px] p-5 border border-white shadow-sm">
+            <h3 class="font-bold text-base mb-3">아이스브레이킹 질문 관리 (${db.topics.length}개)</h3>
+            <form onsubmit="act.addTopic(event)" class="flex flex-wrap gap-2 mb-4">
+              <select id="new-topic-cat" class="rounded-2xl px-3 py-2 text-xs bg-slate-50 border border-slate-200">
+                <option value="LIGHT">가볍게</option>
+                <option value="LIFE">라이프</option>
+                <option value="LOVE">연애관</option>
+              </select>
+              <input id="new-topic-text" placeholder="새 질문을 입력하세요" class="flex-1 min-w-[180px] rounded-2xl px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 outline-none" />
+              <button type="submit" class="px-4 py-2 rounded-full bg-[#1e2422] text-white text-xs font-semibold cursor-pointer">+ 추가</button>
+            </form>
+            <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+              ${db.topics.map((t) => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border border-slate-200/80 ${t.is_active ? 'bg-white' : 'topic-used'}">
+                  <div class="text-xs"><span class="font-bold px-2 py-0.5 rounded-full bg-[#d5f0e5] text-[#22664d] mr-2">${CAT_LABELS[t.category]}</span>${esc(t.question)}</div>
+                  <button onclick="act.toggleTopic('${t.id}')" class="px-2.5 py-1 rounded-full bg-slate-100 text-[11px] font-semibold shrink-0 cursor-pointer">${t.is_active ? '활성' : '비활성'}</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      } else if (ui.aTab === 'results') {
+        content = `
+          <div class="space-y-4">
+            <div class="bg-white/92 rounded-[26px] p-5 border border-white shadow-sm">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+                <h3 class="font-bold text-base m-0">상호 매칭 결과표 (${db.matches.length}쌍 · 복수 매칭)</h3>
+                <button onclick="act.downloadCsv()" class="px-4 py-2 rounded-full bg-[#1e2422] text-white text-xs font-semibold cursor-pointer">⬇ 결과·메모 CSV 다운로드</button>
+              </div>
+              ${db.matches.length === 0
+                ? `<p class="text-xs text-[#52635e]">[라이브 진행] 탭에서 최종 선택 오픈 → [매칭 집계 & 결과 공개]를 누르면 결과가 집계됩니다.</p>`
+                : `<div class="space-y-2">${db.matches.map((m) => {
+                    const ma = byId.get(m.male_id), fe = byId.get(m.female_id);
+                    return `
+                      <div class="p-3 rounded-2xl bg-[#f3faf7] border border-[#d4ebe1] flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div><strong>남 ${ma.number}번 ${esc(ma.name)}</strong> (${m.male_rank}지망) · ${esc(ma.contact_value)}</div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">💖 상호 매칭</span>
+                        <div><strong>여 ${fe.number}번 ${esc(fe.name)}</strong> (${m.female_rank}지망) · ${esc(fe.contact_value)}</div>
+                      </div>`;
+                  }).join('')}</div>`}
+            </div>
+
+            <div class="bg-white/92 rounded-[26px] p-5 border border-white shadow-sm">
+              <h3 class="font-bold text-base mb-3">관리자 전용 · 전체 참가자 메모 & 호감도 열람 (${db.memos.length}건)</h3>
+              ${db.memos.length === 0
+                ? `<p class="text-xs text-[#52635e]">참가자 화면에서 프로필 카드를 눌러 메모를 작성하면 여기에 실시간으로 표시됩니다.</p>`
+                : `<div class="space-y-2">${db.memos.map((m) => {
+                    const a = byId.get(m.author_id), t = byId.get(m.target_id);
+                    const im = m.interest_level ? INTEREST_META[m.interest_level] : null;
+                    return `
+                      <div class="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/70 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                          <strong>${a.gender === 'M' ? '남' : '여'} ${a.number}번 ${esc(a.name)} → ${t.gender === 'M' ? '남' : '여'} ${t.number}번 ${esc(t.name)}</strong>
+                          ${im ? `<span class="px-2 py-0.5 rounded-full font-bold ${im.cls}">${im.emoji} ${im.label}</span>` : ''}
+                        </div>
+                        ${m.tags?.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${m.tags.map((tg) => `<span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px]">#${esc(tg)}</span>`).join('')}</div>` : ''}
+                        ${m.note ? `<div class="text-[#4b5d58] mt-1.5">“${esc(m.note)}”</div>` : ''}
+                      </div>`;
+                  }).join('')}</div>`}
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="meadow-bg rounded-[32px] p-4 sm:p-5 min-h-[700px]">
+          <div class="bg-white/92 rounded-[26px] p-4 border border-white shadow-sm mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#d5f0e5] text-[#22664d]">${STATUS_LABELS[ev.status]}</span>
+                  <span class="text-xs font-semibold text-[#52635e]">코드 ${ev.code}</span>
+                  <span class="text-xs text-[#6d7e79]">정상 ${activePs.length}/${db.participants.length}명</span>
+                </div>
+                <h2 class="serif text-lg font-bold mt-1 mb-0">${esc(ev.title)}</h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="ui.showQrModal=true;render()" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold cursor-pointer">📱 QR</button>
+                <button onclick="act.downloadCsv()" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold cursor-pointer">⬇ CSV</button>
+                <button onclick="act.control('RESET')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold cursor-pointer">↺ 초기화</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-3">
+              ${[['live', '라이브 진행'], ['setup', '참가자 · 조 배정'], ['topics', '아이스브레이킹'], ['results', '매칭 · 메모 열람']].map(([k, l]) => `
+                <button onclick="act.setAdminTab('${k}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${ui.aTab === k ? 'bg-[#1e2422] text-white' : 'bg-slate-100 text-[#495a55]'}">${l}</button>
+              `).join('')}
+            </div>
+          </div>
+          ${content}
+        </div>`;
+    }
+
+    // =========================================================================
+    // Modals (Memo Sheet, Topic List, Profile Edit, QR Code)
+    // =========================================================================
+    function renderModals() {
+      let html = '';
+
+      if (ui.memoTargetId && ui.loggedInId) {
+        const target = db.participants.find((p) => p.id === ui.memoTargetId);
+        const memo = db.memos.find((m) => m.author_id === ui.loggedInId && m.target_id === ui.memoTargetId) || { interest_level: null, tags: [], note: '' };
+        const availTags = DEFAULT_TAGS[target.gender] || DEFAULT_TAGS.F;
+        html += `
+          <div onclick="act.closeMemo()" class="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+            <div onclick="event.stopPropagation()" class="w-full max-w-[420px] rounded-[28px] p-5 bg-gradient-to-b from-white to-[#f1f9f6] border border-white shadow-2xl max-h-[86vh] overflow-y-auto">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <div class="text-[11px] text-[#6d7e79]">상대 비공개 · 호스트만 열람 가능</div>
+                  <h3 class="serif text-lg font-bold m-0">${target.gender === 'M' ? '남' : '여'} ${target.number}번 · ${esc(target.name)} 메모</h3>
+                </div>
+                <button onclick="act.closeMemo()" class="w-9 h-9 rounded-full bg-white border border-slate-200 text-sm cursor-pointer">✕</button>
+              </div>
+              <div class="text-xs font-bold text-[#52635e] mb-2">호감도 표시</div>
+              <div class="grid grid-cols-2 gap-2 mb-4">
+                ${Object.entries(INTEREST_META).map(([k, v]) => `
+                  <button onclick="act.setInterest('${target.id}','${k}')" class="py-2.5 rounded-full text-xs font-semibold cursor-pointer ${memo.interest_level === k ? 'bg-[#1e2422] text-white' : 'bg-white border border-slate-200 text-[#1a2421]'}">${v.emoji} ${v.label}</button>
+                `).join('')}
+              </div>
+              <div class="text-xs font-bold text-[#52635e] mb-2">빠른 인상 태그</div>
+              <div class="flex flex-wrap gap-1.5 mb-4">
+                ${availTags.map((tg) => {
+                  const on = (memo.tags || []).includes(tg);
+                  return `<button onclick="act.toggleTag('${target.id}','${tg}')" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${on ? 'bg-[#3d9a79] text-white' : 'bg-white border border-slate-200 text-[#3c4d48]'}">${on ? '✓ ' : '+ '}${tg}</button>`;
+                }).join('')}
+              </div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-[#52635e]">한줄 메모</span>
+                <span id="memo-save-status" class="text-[11px] font-semibold text-[#2c7a5f]">자동 저장</span>
+              </div>
+              <textarea oninput="act.updateNote('${target.id}',this.value)" rows="3" maxlength="300" placeholder="옷차림, 인상 깊었던 대화 등을 적어두세요" class="w-full rounded-2xl p-3 text-xs bg-white border border-slate-200 outline-none">${esc(memo.note)}</textarea>
+              <button onclick="act.closeMemo()" class="w-full mt-3 py-3 rounded-full bg-[#1e2422] text-white text-xs font-semibold cursor-pointer">완료</button>
+            </div>
+          </div>`;
+      }
+
+      if (ui.showTopicModal && ui.loggedInId) {
+        const me = db.participants.find((p) => p.id === ui.loggedInId);
+        const r = db.event.current_round || 1;
+        const tNo = getTableNo(me, r);
+        const used = getUsedTopicIds(r, tNo);
+        html += `
+          <div onclick="ui.showTopicModal=false;render()" class="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+            <div onclick="event.stopPropagation()" class="w-full max-w-[440px] rounded-[28px] p-5 bg-gradient-to-b from-white to-[#f1f9f6] border border-white shadow-2xl max-h-[82vh] overflow-y-auto">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="serif text-lg font-bold m-0">아이스브레이킹 주제 목록</h3>
+                  <p class="text-[11px] text-[#52635e] m-0 mt-0.5">이전·현재 라운드에 사용된 주제는 흐리게 표시되며 중복되지 않습니다.</p>
+                </div>
+                <button onclick="ui.showTopicModal=false;render()" class="w-9 h-9 rounded-full bg-white border border-slate-200 text-sm cursor-pointer">✕</button>
+              </div>
+              <div class="space-y-2">
+                ${db.topics.filter((t) => t.is_active).map((t) => {
+                  const isUsed = used.has(t.id);
+                  return `
+                    <div class="p-3 rounded-2xl border border-slate-200/80 flex items-start justify-between gap-2 ${isUsed ? 'topic-used' : 'bg-white'}">
+                      <div>
+                        <span class="inline-block text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-[#d5f0e5] text-[#22664d] mb-1">${CAT_LABELS[t.category]}</span>
+                        <div class="text-xs font-semibold leading-snug">${esc(t.question)}</div>
+                      </div>
+                      ${isUsed ? `<span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 shrink-0">사용됨</span>` : ''}
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (ui.showProfileModal && ui.loggedInId) {
+        const me = db.participants.find((p) => p.id === ui.loggedInId);
+        html += `
+          <div onclick="ui.showProfileModal=false;render()" class="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+            <div onclick="event.stopPropagation()" class="w-full max-w-[420px] rounded-[28px] p-5 bg-gradient-to-b from-white to-[#f1f9f6] border border-white shadow-2xl max-h-[86vh] overflow-y-auto">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="serif text-lg font-bold m-0">내 프로필 & 선택 연락처</h3>
+                <button onclick="ui.showProfileModal=false;render()" class="w-9 h-9 rounded-full bg-white border border-slate-200 text-sm cursor-pointer">✕</button>
+              </div>
+              <form onsubmit="act.saveProfile(event)" class="space-y-2.5 text-xs">
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="col-span-2"><label class="text-[#52635e] font-semibold">이름</label><input id="pf-name" value="${esc(me.name)}" class="w-full mt-1 rounded-xl px-3 py-2 bg-white border border-slate-200" /></div>
+                  <div><label class="text-[#52635e] font-semibold">나이</label><input id="pf-age" type="number" value="${me.age}" class="w-full mt-1 rounded-xl px-3 py-2 bg-white border border-slate-200" /></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="col-span-2"><label class="text-[#52635e] font-semibold">직군/기업 규모</label><input id="pf-job" value="${esc(me.job_category)}" class="w-full mt-1 rounded-xl px-3 py-2 bg-white border border-slate-200" /></div>
+                  <div><label class="text-[#52635e] font-semibold">MBTI</label><input id="pf-mbti" maxlength="4" value="${esc(me.mbti)}" class="w-full mt-1 rounded-xl px-3 py-2 bg-white border border-slate-200" /></div>
+                </div>
+                <div><label class="text-[#52635e] font-semibold">취미</label><input id="pf-hobby" value="${esc(me.hobby)}" class="w-full mt-1 rounded-xl px-3 py-2 bg-white border border-slate-200" /></div>
+                <div><label class="text-[#52635e] font-semibold">한줄소개</label><input id="pf-bio" value="${esc(me.bio)}" class="w-full mt-1 rounded-xl px-3 py-2 bg-white border border-slate-200" /></div>
+                <div class="p-3 rounded-2xl bg-[#d5f0e5]/50 border border-white">
+                  <label class="font-bold text-[#22664d]">상호 매칭 시 공개할 연락처 선택</label>
+                  <select id="pf-ctype" class="w-full mt-1.5 rounded-xl px-3 py-2 bg-white border border-slate-200">
+                    <option value="PHONE" ${me.contact_type === 'PHONE' ? 'selected' : ''}>전화번호</option>
+                    <option value="KAKAO" ${me.contact_type === 'KAKAO' ? 'selected' : ''}>카카오톡 ID</option>
+                    <option value="INSTA" ${me.contact_type === 'INSTA' ? 'selected' : ''}>인스타그램 ID</option>
+                  </select>
+                  <input id="pf-cval" value="${esc(me.contact_value)}" class="w-full mt-2 rounded-xl px-3 py-2 bg-white border border-slate-200" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-full bg-[#1e2422] text-white font-semibold cursor-pointer">저장하기</button>
+              </form>
+            </div>
+          </div>`;
+      }
+
+      if (ui.showQrModal) {
+        html += `
+          <div onclick="ui.showQrModal=false;render()" class="fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-3">
+            <div onclick="event.stopPropagation()" class="w-full max-w-[360px] rounded-[28px] p-6 bg-white shadow-2xl text-center">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="serif text-lg font-bold m-0">현장 참가자 입장 QR</h3>
+                <button onclick="ui.showQrModal=false;render()" class="w-8 h-8 rounded-full bg-slate-100 text-xs cursor-pointer">✕</button>
+              </div>
+              <p class="text-xs text-[#52635e] mb-4">스캔 시 행사 코드(<strong>${db.event.code}</strong>)가 자동 입력됩니다.</p>
+              <svg viewBox="0 0 120 120" class="w-44 h-44 mx-auto p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <rect x="8" y="8" width="32" height="32" rx="4" fill="#1a2421"/><rect x="14" y="14" width="20" height="20" rx="2" fill="#fff"/><rect x="19" y="19" width="10" height="10" rx="1" fill="#1a2421"/>
+                <rect x="80" y="8" width="32" height="32" rx="4" fill="#1a2421"/><rect x="86" y="14" width="20" height="20" rx="2" fill="#fff"/><rect x="91" y="19" width="10" height="10" rx="1" fill="#1a2421"/>
+                <rect x="8" y="80" width="32" height="32" rx="4" fill="#1a2421"/><rect x="14" y="86" width="20" height="20" rx="2" fill="#fff"/><rect x="19" y="91" width="10" height="10" rx="1" fill="#1a2421"/>
+                <rect x="48" y="12" width="8" height="8" fill="#1a2421"/><rect x="64" y="12" width="8" height="8" fill="#1a2421"/><rect x="56" y="24" width="12" height="8" fill="#1a2421"/>
+                <rect x="48" y="48" width="24" height="24" rx="4" fill="#3d9a79"/>
+                <rect x="12" y="52" width="24" height="8" fill="#1a2421"/><rect x="84" y="52" width="24" height="8" fill="#1a2421"/>
+                <rect x="52" y="84" width="12" height="12" fill="#1a2421"/><rect x="76" y="76" width="16" height="16" fill="#1a2421"/><rect x="96" y="96" width="16" height="16" fill="#1a2421"/>
+              </svg>
+              <div class="mt-3 text-xs font-mono text-[#2c7a5f] font-bold">행사 코드: ${db.event.code}</div>
+            </div>
+          </div>`;
+      }
+
+      return html;
+    }
+
+    // =========================================================================
+    // Main Render
+    // =========================================================================
+    function render() {
+      const root = document.getElementById('app');
+      root.innerHTML = `
+        <div class="max-w-[1360px] mx-auto px-3 sm:px-5 py-3 pb-10">
+          <!-- Top Floating Mode Switcher -->
+          <div class="sticky top-2 z-40 flex justify-center mb-4">
+            <div class="glass rounded-full p-1.5 inline-flex items-center gap-1 flex-wrap justify-center">
+              <button onclick="act.setView('split')" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition ${ui.viewMode === 'split' ? 'bg-[#1e2422] text-white shadow' : 'text-[#495a55]'}">⚡ 관리자 + 참가자 동시 연동</button>
+              <button onclick="act.setView('participant')" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition ${ui.viewMode === 'participant' ? 'bg-[#1e2422] text-white shadow' : 'text-[#495a55]'}">📱 참가자 모바일</button>
+              <button onclick="act.setView('admin')" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer transition ${ui.viewMode === 'admin' ? 'bg-[#1e2422] text-white shadow' : 'text-[#495a55]'}">💻 관리자 대시보드</button>
+            </div>
+          </div>
+
+          ${ui.toast ? `<div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#1e2522] text-white text-xs font-semibold shadow-xl whitespace-nowrap">${esc(ui.toast)}</div>` : ''}
+
+          ${ui.viewMode === 'split' ? `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-7">${renderAdminView()}</div>
+              <div class="lg:col-span-5 max-w-[430px] w-full mx-auto">${renderParticipantView()}</div>
+            </div>
+          ` : ui.viewMode === 'participant' ? `
+            <div class="max-w-[430px] mx-auto">${renderParticipantView()}</div>
+          ` : `
+            <div class="max-w-[1100px] mx-auto">${renderAdminView()}</div>
+          `}
+        </div>
+        ${renderModals()}`;
+    }
+
+    // Live countdown ticker without wiping open inputs
+    setInterval(() => {
+      if (db.event.status === 'ROUND_ACTIVE' && db.event.paused_remaining_sec == null && db.event.round_ends_at) {
+        if (Date.now() >= db.event.round_ends_at) {
+          db.event.status = 'ROUND_WAIT';
+          db.event.round_ends_at = null;
+          render();
+          return;
+        }
+        const t = getRemainingText();
+        const pt = document.getElementById('p-timer');
+        const at = document.getElementById('a-timer');
+        if (pt) pt.textContent = `⏱ ${t}`;
+        if (at) at.textContent = t;
+      }
+    }, 500);
+
+    render();
+  </script>
+</body>
+</html>
